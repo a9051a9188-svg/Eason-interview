@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPO 承銷業務 MA 面試問題準備平台</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <div id="app" class="flex flex-col min-h-screen" v-cloak>
+        
+        <!-- Top Navigation / Header -->
+        <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-indigo-600 p-2.5 rounded-lg shadow-inner">
+                        <i class="fa-solid fa-chart-line text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight">中信證券 / 投行 IPO 承銷業務 MA</h1>
+                        <p class="text-xs text-slate-300">面試問題全功能智慧準備清單</p>
+                    </div>
+                </div>
+                
+                <!-- Quick Progress Summary -->
+                <div class="w-full md:w-auto bg-slate-800/60 backdrop-blur border border-slate-700 p-3 rounded-xl flex items-center gap-4 text-xs">
+                    <div class="flex-1 md:w-48">
+                        <div class="flex justify-between mb-1 font-semibold">
+                            <span>準備進度 (已熟練)</span>
+                            <span class="text-emerald-400">{{ masteredCount }} / {{ totalCount }} ({{ progressPercentage }}%)</span>
+                        </div>
+                        <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                            <div class="bg-emerald-500 h-full transition-all duration-500" :style="{ width: progressPercentage + '%' }"></div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="bg-slate-900 px-2 py-1 rounded text-slate-400 border border-slate-700">🔴 未開始: {{ unstartedCount }}</span>
+                        <span class="bg-slate-900 px-2 py-1 rounded text-amber-400 border border-slate-700">🟡 複習中: {{ reviewingCount }}</span>
+                        <span class="bg-slate-900 px-2 py-1 rounded text-emerald-400 border border-slate-700">🟢 已熟練: {{ masteredCount }}</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-6">
+            
+            <!-- Left Panel: Categories & Control -->
+            <div class="w-full lg:w-1/4 flex flex-col gap-4">
+                <!-- Backup and Settings Card -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-sm text-slate-500 uppercase tracking-wider mb-3">進度備份與還原</h3>
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <button @click="exportData" class="flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition">
+                            <i class="fa-solid fa-file-export"></i> 導出 JSON
+                        </button>
+                        <button @click="triggerFileInput" class="flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition">
+                            <i class="fa-solid fa-file-import"></i> 導入 JSON
+                        </button>
+                        <input type="file" ref="fileInput" @change="importData" class="hidden" accept=".json">
+                    </div>
+                    <button @click="showResetConfirm = true" class="w-full py-1.5 border border-rose-200 hover:bg-rose-50 text-rose-600 rounded-lg text-xs font-medium transition">
+                        <i class="fa-solid fa-arrow-rotate-left mr-1"></i> 重設所有資料與擬答
+                    </button>
+                </div>
+
+                <!-- Navigation Sidebar (Categories) -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden sticky top-24">
+                    <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                        <h2 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-folder-open text-indigo-600"></i> 問題分類大綱
+                        </h2>
+                        <span class="bg-indigo-100 text-indigo-800 text-xs px-2.5 py-0.5 rounded-full font-bold">{{ categories.length }} 組</span>
+                    </div>
+                    <div class="divide-y divide-slate-100 max-h-[50vh] lg:max-h-[60vh] overflow-y-auto scrollbar-thin">
+                        <button 
+                            @click="selectCategory(null)"
+                            class="w-full px-4 py-3 text-left text-sm font-medium transition flex justify-between items-center"
+                            :class="selectedCategoryId === null ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600' : 'text-slate-600 hover:bg-slate-50'"
+                        >
+                            <span class="flex items-center gap-2">
+                                <i class="fa-solid fa-list-ul"></i> 顯示所有面試題
+                            </span>
+                            <span class="bg-slate-200 text-slate-700 text-xs px-2 py-0.5 rounded-full font-semibold">{{ totalCount }}</span>
+                        </button>
+                        <button 
+                            v-for="cat in categories" 
+                            :key="cat.id"
+                            @click="selectCategory(cat.id)"
+                            class="w-full px-4 py-3 text-left text-sm font-medium transition flex justify-between items-center"
+                            :class="selectedCategoryId === cat.id ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600' : 'text-slate-600 hover:bg-slate-50'"
+                        >
+                            <span class="truncate pr-2 flex items-center gap-2">
+                                <i :class="cat.icon + ' text-slate-400 w-4 text-center'"></i> {{ cat.title }}
+                            </span>
+                            <span class="bg-slate-200 text-slate-700 text-xs px-2 py-0.5 rounded-full font-semibold shrink-0">{{ cat.questions.length }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Questions Content -->
+            <div class="w-full lg:w-3/4 flex flex-col gap-4">
+                
+                <!-- Search and Filters bar -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <div class="relative w-full md:w-96">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input 
+                            v-model="searchQuery" 
+                            type="text" 
+                            placeholder="搜尋問題標題、建議或我的擬答..." 
+                            class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        >
+                    </div>
+                    <div class="flex items-center gap-3 w-full md:w-auto">
+                        <span class="text-xs font-semibold text-slate-500 shrink-0">篩選狀態:</span>
+                        <div class="flex rounded-lg border border-slate-300 overflow-hidden bg-slate-50 text-xs w-full justify-between sm:justify-start">
+                            <button 
+                                v-for="st in ['全部', '已熟練', '複習中', '未開始']"
+                                @click="filterStatus = st"
+                                class="px-3 py-2 font-medium transition"
+                                :class="filterStatus === st ? 'bg-indigo-600 text-white font-bold' : 'text-slate-600 hover:bg-slate-100'"
+                            >
+                                {{ st }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Category Info & Add Question Button -->
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-question text-indigo-600"></i>
+                        {{ currentCategoryTitle }}
+                        <span class="text-xs font-normal text-slate-500">（共顯示 {{ filteredQuestions.length }} 題）</span>
+                    </h2>
+                    <button 
+                        v-if="selectedCategoryId !== null"
+                        @click="openAddModal" 
+                        class="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition shadow-sm"
+                    >
+                        <i class="fa-solid fa-plus"></i> 新增自訂問題
+                    </button>
+                </div>
+
+                <!-- Questions List (Accordion) -->
+                <div v-if="filteredQuestions.length === 0" class="bg-white p-12 rounded-xl shadow-sm border border-slate-200 text-center text-slate-400">
+                    <i class="fa-regular fa-folder-open text-5xl mb-3 block text-slate-300"></i>
+                    <p class="text-sm font-medium">找不到符合條件的問題項目</p>
+                    <p class="text-xs text-slate-400 mt-1">請嘗試修改搜尋詞或篩選條件</p>
+                </div>
+
+                <div v-else class="flex flex-col gap-4">
+                    <div 
+                        v-for="q in filteredQuestions" 
+                        :key="q.id"
+                        class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition duration-200 hover:shadow-md"
+                        :class="{'ring-2 ring-indigo-500': activeQuestionId === q.id}"
+                    >
+                        <!-- Accordion Header -->
+                        <div class="px-4 py-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 cursor-pointer" @click="toggleQuestion(q.id)">
+                            <div class="flex items-start gap-3 flex-1 min-w-0">
+                                <span class="text-slate-400 mt-0.5 shrink-0 transition-transform duration-200" :class="{'rotate-90 text-indigo-600': activeQuestionId === q.id}">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <h3 class="font-semibold text-slate-800 text-sm sm:text-base leading-snug hover:text-indigo-600 transition" v-if="editingQuestionId !== q.id">
+                                        {{ q.title }}
+                                    </h3>
+                                    <!-- In-place edit input for Title -->
+                                    <input 
+                                        v-else 
+                                        v-model="editTitleBuffer" 
+                                        @click.stop 
+                                        type="text" 
+                                        class="w-full px-3 py-1 text-sm sm:text-base border border-indigo-500 rounded focus:outline-none bg-slate-50 font-semibold"
+                                    >
+                                    <p class="text-xs text-slate-400 mt-1 font-mono" v-if="q.categoryTitle">
+                                        分類：{{ q.categoryTitle }}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Question Status & Action controls -->
+                            <div class="flex items-center gap-2 self-end sm:self-auto shrink-0" @click.stop>
+                                <!-- Status cycle badge -->
+                                <button 
+                                    @click="cycleStatus(q)"
+                                    class="text-xs px-2.5 py-1 rounded-full font-bold shadow-sm transition border"
+                                    :class="{
+                                        'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100': q.status === '已熟練',
+                                        'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100': q.status === '複習中',
+                                        'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200': q.status === '未開始'
+                                    }"
+                                >
+                                    <i class="fa-solid" :class="{
+                                        'fa-circle-check': q.status === '已熟練',
+                                        'fa-triangle-exclamation': q.status === '複習中',
+                                        'fa-circle-question': q.status === '未開始'
+                                    }"></i> {{ q.status }}
+                                </button>
+
+                                <!-- Edit Controls -->
+                                <button 
+                                    v-if="editingQuestionId !== q.id"
+                                    @click="startEdit(q)" 
+                                    class="p-1.5 hover:bg-slate-100 text-slate-400 hover:text-indigo-600 rounded transition"
+                                    title="編輯此題建議"
+                                >
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <div v-else class="flex gap-1">
+                                    <button @click="saveEdit(q)" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded transition">
+                                        儲存
+                                    </button>
+                                    <button @click="cancelEdit" class="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded transition">
+                                        取消
+                                    </button>
+                                </div>
+
+                                <!-- Delete button (for custom or any question) -->
+                                <button @click="confirmDeleteQuestion(q)" class="p-1.5 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded transition" title="刪除問題">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Accordion Body -->
+                        <div v-show="activeQuestionId === q.id" class="border-t border-slate-100 bg-slate-50/50 p-4 sm:p-6 space-y-4">
+                            <!-- Answer/Suggestions Block -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">面試官期望 / 答題建議建議</h4>
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 text-slate-700 text-sm leading-relaxed whitespace-pre-line">
+                                    <!-- Standard View -->
+                                    <div v-if="editingQuestionId !== q.id" v-html="q.answer"></div>
+                                    <!-- Edit Text Area -->
+                                    <textarea 
+                                        v-else 
+                                        v-model="editAnswerBuffer" 
+                                        rows="8" 
+                                        class="w-full p-3 text-sm border border-indigo-500 rounded focus:outline-none bg-slate-50"
+                                    ></textarea>
+                                </div>
+                            </div>
+
+                            <!-- My Personal Notes/Draft Answer (The editable part the user requested) -->
+                            <div class="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4 sm:p-5">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-800 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-user-pen"></i> 我的專屬客製化擬答 (實時自動儲存)
+                                    </h4>
+                                    <span class="text-slate-400 text-[10px]"><i class="fa-solid fa-cloud-arrow-up"></i> 自動存檔於本機</span>
+                                </div>
+                                <textarea 
+                                    v-model="q.notes" 
+                                    @input="saveToLocalStorage"
+                                    placeholder="⚠️ 【MA 面試最關鍵】請結合你履歷上的承銷、法金或投資研究實務經驗，在這裡擬定專屬你的精緻答覆！面試官想看你如何將查核底稿和企業對接串連起來。" 
+                                    class="w-full p-4 rounded-lg text-sm border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white placeholder-slate-400 shadow-inner scrollbar-thin"
+                                    rows="5"
+                                ></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Custom Confirm Delete Dialog -->
+        <div v-if="deleteConfirmTarget" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+                <div class="flex items-center gap-3 text-rose-600 mb-4">
+                    <div class="bg-rose-50 p-2.5 rounded-full"><i class="fa-solid fa-triangle-exclamation text-xl"></i></div>
+                    <h3 class="text-lg font-bold">確認刪除此問題？</h3>
+                </div>
+                <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+                    此動作將刪除題目：<span class="font-semibold text-slate-800">"{{ deleteConfirmTarget.title }}"</span> 且包含你所撰寫的所有個人擬答，此動作無法復原。
+                </p>
+                <div class="flex justify-end gap-3">
+                    <button @click="deleteConfirmTarget = null" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition">
+                        取消
+                    </button>
+                    <button @click="deleteQuestion" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition">
+                        確認刪除
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Add Question Modal -->
+        <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+            <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+                <div class="flex items-center gap-3 text-indigo-600 border-b border-slate-100 pb-3">
+                    <div class="bg-indigo-50 p-2.5 rounded-full"><i class="fa-solid fa-plus text-lg"></i></div>
+                    <h3 class="text-lg font-bold">新增自訂問題</h3>
+                </div>
+                
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">目標分類</label>
+                        <input type="text" readonly :value="currentCategoryTitle" class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-sm text-slate-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">面試問題名稱 <span class="text-rose-500">*</span></label>
+                        <input v-model="newQuestionTitle" type="text" placeholder="例如：你如何看最近一年台灣資本市場的 IPO 趨勢？" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">建議回答或面試準備要點</label>
+                        <textarea v-model="newQuestionAnswer" placeholder="輸入此問題的面試官考點、建議答題方向與基本原則..." rows="6" class="w-full p-3 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                    <button @click="closeAddModal" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition">
+                        取消
+                    </button>
+                    <button @click="addQuestion" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition">
+                        確認新增
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Reset Confirmation Modal -->
+        <div v-if="showResetConfirm" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+                <div class="flex items-center gap-3 text-amber-600 mb-4">
+                    <div class="bg-amber-50 p-2.5 rounded-full"><i class="fa-solid fa-arrows-rotate text-xl"></i></div>
+                    <h3 class="text-lg font-bold">確認要還原至出廠設定？</h3>
+                </div>
+                <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+                    此動作將**刪除所有自訂問題、清除你已撰寫的所有「專屬客製化擬答」**並重設熟練度。強烈建議在重設前先點選「導出 JSON」備份。
+                </p>
+                <div class="flex justify-end gap-3">
+                    <button @click="showResetConfirm = false" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition">
+                        取消
+                    </button>
+                    <button @click="resetToDefault" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition">
+                        確認清空重置
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Toast -->
+        <div v-if="toastMessage" class="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-slate-900 text-white text-xs font-bold rounded-xl shadow-2xl transition-all border border-slate-700">
+            <i class="fa-solid fa-circle-info text-indigo-400"></i>
+            {{ toastMessage }}
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-slate-900 text-slate-400 text-xs py-4 text-center border-t border-slate-800">
+            <p>© 2026 中信證券 IPO 承銷 MA 面試全功能準備工具 | 設計原則：實戰與合規並重</p>
+        </footer>
+
+    </div>
+
+    <!-- Vue 3 Global Build -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.3.4/vue.global.prod.min.js"></script>
+    
+    <script>
+        const { createApp, ref, computed, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                // Reactive Database holding all Category & Question structures
+                const categories = ref([]);
+                const selectedCategoryId = ref(null);
+                const searchQuery = ref('');
+                const filterStatus = ref('全部');
+                const activeQuestionId = ref(null);
+                
+                // Editing state buffers
+                const editingQuestionId = ref(null);
+                const editTitleBuffer = ref('');
+                const editAnswerBuffer = ref('');
+                
+                // Add modal state
+                const showAddModal = ref(false);
+                const newQuestionTitle = ref('');
+                const newQuestionAnswer = ref('');
+                
+                // Dialog & Toast states
+                const deleteConfirmTarget = ref(null);
+                const showResetConfirm = ref(false);
+                const toastMessage = ref('');
+                const fileInput = ref(null);
+
+                const triggerToast = (msg) => {
+                    toastMessage.value = msg;
+                    setTimeout(() => {
+                        toastMessage.value = '';
+                    }, 3000);
+                };
+
+                const getDefaults = () => [
+                    {
+                        id: 1,
+                        title: "一、自我介紹與動機題",
+                        icon: "fa-solid fa-user-tie",
+                        questions: [
+                            {
+                                id: 101,
+                                title: "請你做一分鐘自我介紹。",
+                                answer: "<b>【準備建議】</b>這類題目幾乎一定會問，重點是不要只是背履歷，而是要把你的經驗串成「為什麼適合承銷」。建議結合你後續提到的三大核心優勢（承銷實習經驗 + 法金企業訪談 + 投資財報分析能力）進行精簡自述。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 102,
+                                title: "為什麼想做投資銀行／承銷？",
+                                answer: "<b>【完整版回答】</b>\n我想做承銷，主要是因為這份工作結合了我一直以來感興趣的三件事：企業分析、產業研究，以及與企業端對接交流。承銷業務對我來說，是連結企業與資本市場的橋樑。它不是單純幫公司送件上市，而是要判斷一家企業的商業模式是否清楚、財務體質是否穩健、產業趨勢是否支持它的成長，以及它是否具備被資本市場接受的條件。這件事需要很高的產業敏感度，也需要能夠理解企業實際營運狀況。\n我過去本來就有投資研究的經驗，在做投資分析時，會持續追蹤產業趨勢、公司競爭優勢、財務表現與市場評價。後來在元大承銷實習時，我實際接觸 IPO 案件，參與查核底稿、進銷貨抽核、公開說明書與評估報告撰寫，以及承銷定價分析，才更深刻理解承銷工作其實是把產業判斷、財務分析、合規查核與資本市場溝通整合在一起。\n另外，在法金實習時，我多次陪同 RM 拜訪企業客戶，透過訪談了解企業主的資金需求、營運模式與產業困境，這讓我發現自己很喜歡與企業端溝通、理解公司需求，並用金融專業協助企業解決問題。承銷業務正好結合了這些特質，所以我希望未來能投入投資銀行承銷業務。\n\n<b>【精簡版回答】</b>\n我想做承銷，是因為這份工作可以結合企業分析、產業研究與客戶溝通。承銷不是單純幫公司上市，而是要判斷企業的營運模式、產業前景、財務品質與上市時機是否合理，這跟我過去做投資研究時需要持續追蹤產業趨勢、分析公司價值的能力很接近。同時，我也希望未來能做與企業對接交流的工作。在法金實習時，我多次跟著 RM 拜訪企業，發現自己很喜歡透過訪談了解企業真正的需求與困難。承銷對我來說，就是把企業需求與資本市場連結起來，協助有潛力的公司被市場看見，這也是我想投入投資銀行的原因。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 103,
+                                title: "為什麼不繼續走法人金融，而是轉向承銷？",
+                                answer: "<b>【核心思維】</b>\n法金實習對我影響很大，因它讓我接觸到企業端，也學會從財報、授信用途、還款能力與訪談資訊去理解一家公司的營運狀況。我也很喜歡跟企業主交流、了解企業需求的過程。但後來我發現，相較於法人金融主要從授信與信用風險角度服務企業，承銷更能結合我對資本市場、產業研究與企業成長的興趣。承銷不只是判斷企業能不能借錢，而是進一步思考企業是否適合進入資本市場、上市時機是否合理、公司故事能否被投資人接受，以及如何透過 IPO 或其他籌資工具支持企業下一階段發展。所以我不是排斥法金，而是法金讓我確認自己喜歡企業端業務與客戶溝通；而承銷則更能結合我原本的投資研究、產業分析與資本市場興趣。\n\n<b>【三種切入說法】</b>\n<b>說法一：比較自然版</b>\n法金讓我學到怎麼理解企業，但承銷讓我更接近資本市場。我在法金實習時很喜歡跟企業端接觸，也透過授信覆審與企業拜訪理解公司的營運狀況。不過我發現自己更想參與企業進入資本市場的過程，從上市可行性、產業定位、估值到投資人溝通，這些都更貼近我對投資與產業研究的興趣。\n<b>說法二：強調職涯選擇版</b>\n我會把法金視為我理解企業的基礎，而承銷是我想長期發展的方向。法金訓練我看企業的信用風險與還款能力，但承銷需要進一步判斷公司能不能被資本市場接受。我希望未來做的不只是授信案件，而是能參與企業上市、籌資與成長的重要階段。\n<b>說法三：短版</b>\n法金讓我確認自己喜歡企業端業務，但承銷更結合我對產業研究、財務分析與資本市場的興趣。所以我不是從法金跳開，而是把法金培養的企業理解能力，延伸到承銷業務中。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 104,
+                                title: "為什麼想來中國信託證券？",
+                                answer: "<b>【核心建議：把握三主軸：金控資源、專業訓練、儲備菁英制度。】</b>\n<b>建議回答：</b>\n我想來中國信託證券，主要是因為我認為承銷業務需要的不只是單一案件執行能力，而是完整的企業服務與資本市場判斷能力。\n中信證券背後有中國信託金控的資源，銀行端本身就有深厚的企業客戶基礎與法金服務經驗，這對承銷業務很重要。因為承銷不是等公司要上市才開始服務，而是需要長期理解企業的營運狀況、資金需求與發展階段，再判斷什麼時候適合進入資本市場。\n另外，承銷業務每個環節都有很高的專業門檻，從前期接觸企業、上市輔導、內控與合規檢視，到公開說明書、評估報告、承銷定價與投資人溝通，都需要完整訓練。中信的儲備菁英計畫願意投入時間培養新人，這對我現在很重要。因為我雖然已經有 IPO 承銷實習、法金徵信與財務分析經驗，但我也知道自己還需要更完整地學習承銷業務開發、案件推進與客戶經營。\n所以我希望能在中信證券這樣資源完整、訓練紮實的環境中，把過去累積的查核、估值、企業訪談與財務分析能力，進一步延伸成完整的承銷業務能力。\n\n<b>【精簡版回答】</b>\n我想來中信證券，是因為承銷業務需要完整的訓練與資源。中信背後有金控資源與企業客戶基礎，可以從企業不同發展階段提供金融服務，這對承銷業務很有幫助。\n另外，承銷不是只會做估值或寫公開說明書就好，還要懂企業開發、上市輔導、內控合規、定價與投資人溝通。中信的儲備菁英計畫願意投入時間培養新人，這正是我現在希望進入的成長環境。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 105,
+                                title: "你覺得承銷工作最吸引你的地方是什麼？",
+                                answer: "<b>回答方向一：橋樑感＋成就感</b>\n最吸引我的是，承銷可以站在企業與資本市場中間，協助一家有潛力的公司被市場看見。這個過程很有成就感，因為不是單純完成一份報告，而是從前期理解公司、協助它整理內控與財務資訊，到最後成功進入資本市場，這中間每一步都會影響企業下一階段的發展。\n<b>回答方向二：專業挑戰感</b>\n承銷吸引我的地方，是它需要綜合判斷。你不能只懂財報，也不能只懂業務，而是要同時理解產業趨勢、公司營運、內控合規、估值邏輯與市場接受度。這種工作挑戰很高，但也很能累積專業。\n<b>回答方向三：與企業交流</b>\n我最感興趣的是與企業端對接的過程。因為承銷不是坐在辦公室看資料而已，還要透過訪談、查核與溝通，理解企業真正的商業模式與困難。我希望未來能成為可以跟企業主對話，並用資本市場工具協助企業成長的人。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 106,
+                                title: "你對承銷員的工作內容理解是什麼？",
+                                answer: "<b>建議回答：</b>\n我認為承銷員的工作是協助企業進入資本市場，從前期企業接觸與上市可行性評估，到中期輔導、查核、公開說明書與評估報告，再到後期承銷定價與投資人溝通。這份工作需要的不只是財務分析，也需要理解企業營運、內控合規、產業趨勢與市場接受度。<i>（※避免回答太窄，不要只講「IPO 送件」）</i>",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 107,
+                                title: "你未來三到五年的職涯規劃是什麼？",
+                                answer: "<b>【答題建議】</b>\n應當表達「由基層底稿查核、公開說明書撰寫等扎實內功修煉起」，1~2年內成為能夠獨當一面的案件執行（Execution）骨幹，並能協助新進人員。3~5年內，希望能進一步發揮你在法金培養的商業敏感度與客情基礎，參與前線的企業開發與輔導籌資，成為具備市場定價判斷與業務開發（Sourcing/Origination）思維的成熟承銷人員。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 108,
+                                title: "你覺得自己跟其他應徵者相比，最大的優勢是什麼？",
+                                answer: "<b>建議回答：</b>\n我認為我最大的優勢是，我的經驗剛好同時涵蓋了承銷案件執行、企業訪談，以及財務分析三個面向。\n第一，我有 IPO 承銷實習經驗，實際參與過查核底稿、進銷貨抽核、關係人交易、公開說明書與評估報告撰寫，以及承銷定價分析。所以我對承銷工作不是只有想像，而是已經理解案件執行中需要注意的查核、內控、合規與風險揭露細節。\n第二，我有法金實習經驗，曾經撰寫企業覆審報告，也多次隨 RM 拜訪客戶，透過訪談了解企業的營運模式、資金需求、上下游客戶與產業變化。這讓我不只是會看財報，也能理解財報背後的實際營運狀況。\n第三，我本身長期做投資研究與財務分析，對產業趨勢、公司競爭力、財務報表與估值有興趣，也具備 Excel 財務模型與 Python 資料處理能力。\n所以我認為自己最大的優勢，是能把承銷查核、企業訪談與財務分析整合起來。未來在承銷業務端接觸企業時，我不只是能整理資料，也能協助判斷公司營運模式、上市可行性與資本市場接受度。\n\n<b>【精簡版回答】</b>\n我最大的優勢是經驗比較完整，橫跨承銷、法金與財務分析。承銷實習讓我理解 IPO 查核、評估報告與定價流程；法金實習訓練我透過企業訪談理解公司營運與資金需求；投資研究則讓我具備產業敏感度與財報分析能力。所以我未來在承銷業務端，不只是能做執行，也能協助判斷企業上市可行性與資本市場接受度。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 109,
+                                title: "你履歷有法金、投行、稅務經驗，哪一段最能代表你？",
+                                answer: "<b>【答題建議】</b>\n回答時可以表明：「法金與投行承銷實習的交織經驗最能代表我的現狀。」\n因為這兩者剛好形成了一前一後的完美互補：法金實習鍛鍊了我「聽懂企業主需求、快速訪談洞察商業本質」的敏感度；而承銷實習則磨練了我「回歸單據與底稿合規、嚴謹進行查核」的定力。承銷工作本身就是前台溝通與後台嚴謹合規的結合，這兩段經驗完美呼應了這一點。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 110,
+                                title: "如果錄取後發現承銷工作很多是底稿、查核、行政與反覆修改，你還會想做嗎？",
+                                answer: "<b>【答題建議】</b>\n大膽回答：「我完全能接受，因為這正是我實習時的真實體會。」\n承銷查核絕對不是單純做幾張精緻的 PPT 或算估值，其本質是建立合規的「證據鏈」。查核底稿和行政收發文、NDA 核對看似枯燥，但每一張發票、每一張付款水單、甚至是集團借款授信合約的流動性限制，都是送件成功的基石。沒有扎實的底稿支持，再好聽的產業故事都過不了交易所和會計師那關。我做好從基層扎實做起的覺悟。",
+                                status: "未開始",
+                                notes: ""
+                            }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        title: "二、IPO 承銷實習追問題",
+                        icon: "fa-solid fa-list-check",
+                        questions: [
+                            {
+                                id: 201,
+                                title: "你在元大 IPO 實習中，實際負責哪些工作？",
+                                answer: "<b>建議回答：</b>\n我在元大投行 IPO 承銷實習期間，主要參與三大類工作。\n第一是案件查核與底稿整理，包括進銷貨、固定資產取得處分、關係人交易、子公司間轉撥交易、票據及收款樣本等查核，也協助整理合約收發文、補件清單、前十大客戶詢證函及交易所實地查核前資料。\n第二是評估報告與公開說明書相關內容，我曾協助撰寫技術能力、研發及專利權營運風險、匯率變動分析、產業分析風險評估與承銷定價相關章節。\n第三是承銷定價與營運合理性分析，例如整理主要客戶訂單逐年變化、主要產品對主要客戶的銷量、金額與毛利分析，並協助用 P/E 市場法與 DCF 做合理價評估。\n這段實習讓我理解 IPO 承銷不是只有估值，而是要從交易單據、合約、內控、財務數字與產業趨勢建立完整的查核證據鏈。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 202,
+                                title: "你做過的底稿查核有哪些？進銷貨、取處、關係人交易分別在查什麼？",
+                                answer: "<b>建議回答：</b>\n我做過的底稿查核包含銷貨樣本、固定資產取得處分樣本、關係人交易、子公司間轉撥交易、票據與收款樣本，以及部分合約與授信文件整理。\n<ul>\n  <li><b>進銷貨查核：</b>確認交易真實性與收入認列合理性，會看訂單、出貨單、發票、收款水單、報關或物流文件，確認金額、數量、日期與交易對象是否一致。</li>\n  <li><b>取處（取得或處分資產）查核：</b>確認公司資產取得或處分是否符合內控程序，包含授權核准、合約、發票、付款紀錄與會計處理。</li>\n  <li><b>關係人交易：</b>確認交易對象是否屬於關係人，交易是否有商業實質，價格是否合理，並確認是否有完整揭露，避免利益輸送或不合常規交易。</li>\n</ul>",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 203,
+                                title: "為什麼 IPO 案件要查進銷貨交易？重點風險是什麼？",
+                                answer: "<b>建議回答：</b>\nIPO 案件查進銷貨交易，主要是因為營收與成本是判斷公司營運表現、獲利能力與估值合理性的核心。如果銷貨交易不真實、收入認列時點不正確，或成本配比有問題，就會直接影響公司的獲利品質與承銷價格。\n進銷貨查核的重點風險包括：是否有虛增營收、提前認列收入、期末塞貨、關係人交易未揭露、交易對象不實、收款異常，以及發票、出貨、收款之間對不起來等問題。所以我會先了解完整交易流程，再確認每個流程應該具備哪些單據，最後檢查交易資料是否能夠互相勾稽。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 204,
+                                title: "關係人交易查核的目的為何？可能涉及哪些風險？",
+                                answer: "<b>建議回答：</b>\n關係人交易查核的目的，是確認公司與關係人之間的交易是否完整揭露、是否具有商業實質，以及交易價格與條件是否合理。因為 IPO 公司若存在大量關係人交易，可能會影響投資人對營收品質、毛利率與公司治理的判斷。\n可能涉及的風險包括利益輸送、透過關係人虛增營收或移轉利潤、交易價格不合理、付款條件異常、資金貸與或背書保證未完整揭露等。因此查核時不只看金額，還要確認關係人名單是否完整、交易流程是否合理，以及價格是否有外部依據或可比較基準。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 205,
+                                title: "取處交易在 IPO 查核中為什麼重要？",
+                                answer: "<b>建議回答：</b>\n取處交易重要是因為資產取得與處分通常會涉及重大資本支出、設備擴充或資產處分損益，會影響公司的財務結構、產能規劃與獲利表現。對 IPO 公司來說，如果公司主張未來成長來自擴廠或產能提升，就需要確認相關設備或固定資產投入是否真實存在，且取得程序是否符合內控。\n查核重點會包含交易是否經適當授權、是否有合約與付款紀錄、交易對象是否為關係人、價格是否合理，以及是否需要依規定公告申報。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 206,
+                                title: "前十大客戶詢證函的目的為何？如果客戶不回函怎麼辦？",
+                                answer: "<b>建議回答：</b>\n前十大客戶詢證函的目的，是透過外部客戶直接確認交易金額、應收帳款或往來情形，作為銷貨交易真實性的外部佐證。因為主要客戶通常對公司營收貢獻較大，如果主要客戶交易有異常，會影響公司營收品質與未來成長判斷。\n如果客戶沒有回函，會先追蹤發函狀態並請公司協助聯繫；若仍未回函，就需要執行替代程序，例如檢查訂單、出貨單、發票、報關資料、收款水單與期後收款紀錄，確認交易確實發生且金額合理。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 207,
+                                title: "交易所實地查核前，承銷商要準備哪些資料？",
+                                answer: "<b>建議回答：</b>\n交易所實地查核前，承銷商要準備的資料通常包括公司基本資料、股權與集團架構、內控制度文件、財務報表與重大會計科目分析、進銷貨樣本、關係人交易、取處樣本、重大合約、授信合約、主要客戶與供應商資料、詢證函、公開說明書及評估報告底稿等。\n重點是資料不只要準備齊全，也要能夠回應交易所可能關注的問題，例如營收成長是否合理、主要客戶是否穩定、關係人交易是否正常、內控制度是否有效，以及公司營運模式是否有法規或合規疑慮。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 208,
+                                title: "你說你支援交易所實地查核前文件完備，具體做了什麼？",
+                                answer: "<b>建議回答：</b>\n我當時主要協助整理底稿與補件資料，例如進銷貨、關係人交易、取處樣本、票據與收款樣本、合約收發文、授信合約、NDA、前十大客戶詢證函，以及興櫃檢查表相關文件。除了整理資料，也會檢查底稿是否有缺漏，例如單據是否齊全、金額日期是否一致、合約是否有簽章、是否需要公司補充說明。\n我覺得這段經驗讓我理解，交易所查核前的準備不是單純把資料放進資料夾，而是要確認每一份底稿都能支持評估報告中的判斷，並且在交易所追問時可以快速找到佐證資料。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 209,
+                                title: "在案件查核中，你有沒有發現過異常或需要進一步確認的地方？",
+                                answer: "<b>建議回答：</b>\n有。因為 IPO 查核中很多交易都不是單看一張發票就能判斷，而是要先了解完整交易流程，再確認每個流程節點應該有哪些單據。實際查核時，蠻常遇到單據不完整、日期順序需要再確認，或是訂單、發票、收款金額之間需要進一步勾稽的情況。\n例如在交易樣本查核時，若發現缺少收款水單、合約附件，或是交易金額與底稿資料對不起來，我會先把問題整理成清單，標註是哪一筆交易、缺哪一份文件、差異在哪裡，再回頭請公司補件或說明差異原因。若公司提供補充資料後仍有疑問，就會再交由正式承辦同仁或主管判斷是否需要進一步追查或調整揭露。\n這讓我學到承銷查核的重點不是只把文件收齊，而是要確認整個交易流程能不能被合理串起來。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 210,
+                                title: "你怎麼確保底稿資料正確、完整，而且可以被主管或交易所接受？",
+                                answer: "<b>建議回答：</b>\n我會用三個方式確認。第一是依照交易流程檢查單據完整性，例如銷貨交易要能從訂單、出貨、發票一路連到收款；取處交易則要有核准、合約、發票、付款與會計入帳資料。第二是做交叉勾稽，確認金額、日期、交易對象、品項與會計科目是否一致。第三是整理問題清單，將缺件、差異或需要公司說明的地方清楚標註，方便主管或承辦同仁快速判斷。我覺得底稿要能被接受，不只是資料多，而是資料要有邏輯，能夠支持查核結論。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 211,
+                                title: "如果公司提供的資料與財報數字不一致，你會怎麼處理？",
+                                answer: "<b>建議回答：</b>\n我會先釐清差異來源，不會直接判定公司資料錯誤。因為差異可能來自期間不同、個體與合併口徑不同、未稅與含稅差異、匯率換算、收入認列時點、折讓退回，或是分類方式不同。\n處理上，我會先確認資料來源與口徑，再回到明細表、傳票、發票、合約與收付款資料逐步勾稽。如果仍無法解釋，就會整理差異表，請公司補充說明或提供佐證文件，最後再由承辦同仁與主管判斷是否需要調整底稿、修正評估報告或補充揭露。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 212,
+                                title: "你覺得 IPO 查核最困難的地方是什麼？",
+                                answer: "<b>建議回答：</b>\n我覺得最困難的地方，是要在有限時間內理解公司的實際營運流程，並把財報數字、交易單據、合約內容與產業邏輯串起來。因為 IPO 查核不是只看財報，也不是只看單據，而是要判斷公司說的商業模式、營收成長與風險揭露是否都有證據支持。\n像我當時協助處理大陸委託加工合規問題時，就不是單純找一條法規就能解決。因為中央層級法規沒有直接對應公司情境，所以我先還原實際運作流程，再找地方性操作辦法與海關加工貿易監管規定，最後整理出交易所問答可以使用的合規依據。這讓我體會到 IPO 查核最難的是把複雜營運事實轉化成有證據、有邏輯、能被審查單位接受的說明。",
+                                status: "未開始",
+                                notes: ""
+                            }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        title: "三、公開說明書與評估報告題",
+                        icon: "fa-solid fa-file-invoice-dollar",
+                        questions: [
+                            {
+                                id: 301,
+                                title: "你寫過公開說明書或評估報告的哪些章節？",
+                                answer: "<b>建議回答：</b>\n我在 IPO 承銷實習期間，主要協助評估報告與公開說明書相關內容，包含「技術能力、研發及專利權之營運風險」、「產業分析風險評估」、「匯率變動分析」以及「承銷定價」相關章節。\n這些章節看起來分散，但其實核心都是在判斷公司是否具備上市合理性。技術與研發風險是看公司核心競爭力是否能維持；產業分析是看公司成長故事是否有外部產業趨勢支撐；匯率分析是評估外幣收付對損益與現金流的影響；承銷定價則是把公司財務表現、同業評價、產業前景與市場接受度整合成合理價格區間。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 302,
+                                title: "「技術能力、研發及專利權之營運風險」這章你會怎麼寫？",
+                                answer: "<b>建議回答：</b>\n我會先從公司的核心產品與技術來源開始理解，確認公司主要競爭力是來自配方技術、製程能力、專利保護、客戶認證，還是長期量產經驗。接著會檢視公司已取得的專利類別、有效期間、保護範圍，以及未來研發方向是否符合產業趨勢。\n寫作上，我不會只寫公司技術很好，而是會同時揭露可能的營運風險。例如如果技術被替代、專利保護不足、研發進度不如預期、核心技術人員流失，或主要產品無法持續通過客戶認證，都可能影響公司未來營收與毛利表現。\n所以這一章的重點，是在「說明公司技術能力」與「揭露技術相關風險」之間取得平衡。\n同時可搭配『技術專家評估意見』，從第三方角度來驗證公司技術能力，避免單方面偏頗說詞。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 303,
+                                title: "產業分析風險評估要看哪些資料？",
+                                answer: "<b>建議回答：</b>\n我會從三個層面來看。第一是產業趨勢，例如市場規模、成長率、終端需求、技術升級方向與景氣循環。第二是公司在產業鏈中的位置，例如它是上游材料、中游製造、設備零組件，還是終端應用供應商。第三是競爭與客戶結構，例如主要同業、市占率、產品替代性、客戶集中度與主要客戶未來需求。\n以我當時參與的案子來說，因為公司和半導體材料、CMP 研磨墊及先進製程需求有關，所以我會特別看半導體終端市場、先進製程擴產、CoWoS 需求、主要客戶訂單變化，以及公司產品是否真的受惠於產業成長。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 304,
+                                title: "你怎麼判斷一家公司是否有技術風險？",
+                                answer: "<b>建議回答：</b>\n我會看幾個面向。第一，公司的技術是否具有替代風險，也就是同業或客戶是否可能用其他材料、製程或供應商取代。第二，公司的技術是否過度依賴少數人員或少數客戶認證。第三，專利與研發能力是否足夠支撐未來成長。第四，公司的產品是否跟得上產業技術升級。\n如果公司營收高度依賴某項技術或某一類產品，但專利保護有限、研發投入不足，或未來產業規格改變後公司不一定能跟上，就會構成技術風險。對承銷商來說，不是要否定公司技術，而是要判斷這些風險是否需要在評估報告或公開說明書中充分揭露。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 305,
+                                title: "匯率變動分析要怎麼做？",
+                                answer: "<b>建議回答：</b>\n匯率變動分析主要是看公司是否有外幣收入、外幣採購、外幣應收應付，或外幣借款。第一步會先確認公司的主要收付款幣別，以及外銷或進口比重。第二步會看匯兌損益變化，分析匯率升貶對營收、成本、毛利與稅後淨利的影響。第三步會確認公司是否有自然避險或金融避險措施，例如外幣收入與外幣支出是否能相互抵銷，或是否有遠期外匯等工具。\n如果公司外銷比重高，匯率波動就可能直接影響獲利穩定性，所以評估報告中要說明匯率變動對公司損益的影響，以及公司如何管理匯率風險。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 306,
+                                title: "如果公司外銷比重高，承銷評估報告中要注意哪些風險？",
+                                answer: "<b>建議回答：</b>\n如果公司外銷比重高，我會注意幾個風險。第一是匯率風險，因為外幣收入換算回台幣後，會影響營收與匯兌損益。第二是客戶與區域集中風險，如果營收集中在少數海外客戶或特定國家，一旦客戶拉貨放緩、地緣政治或關稅政策變化，就會影響營運。第三是貿易政策與關稅風險，尤其若產品出口到美中或其他政策敏感地區，法規變動可能影響成本或接單。第四是收款與信用風險，海外客戶的付款條件、收款天期與應收帳款品質也要注意。\n所以外銷比重高不一定是壞事，可能代表公司有國際客戶與市場競爭力，但承銷評估報告要把匯率、關稅、客戶集中、收款與地緣政治風險揭露清楚。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 307,
+                                title: "評估報告跟公開說明書的差異是什麼？",
+                                answer: "<b>建議回答：</b>\n我理解公開說明書是提供投資人閱讀的正式揭露文件，重點是讓投資人了解公司營運、財務、風險、資金用途與承銷條件。它的語氣會比較偏公開揭露，要清楚、完整、避免誤導。\n評估報告則是承銷商基於盡職調查後，對發行公司上市條件、營運合理性、財務狀況、風險事項與承銷價格合理性所做的專業評估。它更強調承銷商的查核過程、評估依據與判斷邏輯。\n簡單說，公開說明書是給市場與投資人看的揭露文件；評估報告則是承銷商對案件是否合理、是否適合上市，以及價格是否合理所做的專業意見。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 308,
+                                title: "你怎麼把查核底稿轉成正式揭露文字？",
+                                answer: "<b>建議回答：</b>\n我會先把底稿資料拆成三個層次。第一是事實，例如公司交易流程、合約條款、財務數字、客戶結構、專利資料。第二是分析，例如這些數字變動的原因、是否與產業趨勢一致、是否有異常。第三是揭露，也就是哪些內容需要寫進評估報告或公開說明書，讓主管、交易所或投資人能理解。\n例如如果查核主要客戶訂單變化，我不會只把訂單數字放上去，而是會進一步分析銷量、金額、毛利變化，並對照產業需求或客戶擴廠狀況，最後整理成「營收變動原因」與「未來成長合理性」的說明。\n所以底稿轉成正式文字的重點，是不能只是複製資料，而是要把查核證據轉化成有邏輯、有依據、可被審查的敘述。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 309,
+                                title: "風險揭露要寫到什麼程度才算足夠？",
+                                answer: "<b>建議回答：</b>\n我認為風險揭露要做到三件事：具體、合理、不中性化過度。具體是指不能只寫「公司可能面臨市場競爭風險」，而是要說明風險來自哪裡，例如主要客戶集中、技術替代、匯率波動、原料價格變化或產業景氣循環。合理是指揭露要有底稿 or 實質事實基礎，不應該誇大，也不應該避重就輕。不中性化過度則是指不能把真正重要的風險寫得太模糊，導致投資人無法判斷影響。\n我會把足夠的揭露理解為：投資人看完後，可以知道這個風險是什麼、為什麼會發生、可能影響公司哪些財務或營運項目，以及公司目前有沒有相對應的因應方式。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 310,
+                                title: "如果公司希望風險寫得保守一點、不要太負面，你會怎麼處理？",
+                                answer: "<b>建議回答：</b>\n我會先理解公司擔心的點，因為有些風險如果文字寫得太絕對，確實可能造成市場誤解。但承銷商的角色不是幫公司美化，而是要在合理揭露與市場溝通之間取得平衡。\n實務上，我會做兩件事。第一，回到底稿與事實，確認這個風險是否真的重大、是否需要揭露，以及揭露程度應該到哪裡。第二，在文字上避免過度負面或臆測式表達，但仍要清楚說明風險本質。例如不用寫成「公司未來恐失去主要客戶」，而是可以寫成「若未來主要客戶訂單需求下降，或公司未能持續通過客戶認證，可能對營收及獲利表現產生不利影響」。\n所以我會尊重公司對文字表達的意見，但不會因此刪除應揭露的重大風險。承銷商還是要維持專業判斷與把關責任。",
+                                status: "未開始",
+                                notes: ""
+                            }
+                        ]
+                    },
+                    {
+                        id: 4,
+                        title: "四、承銷定價與估值題",
+                        icon: "fa-solid fa-coins",
+                        questions: [
+                            {
+                                id: 401,
+                                title: "你當時用 P/E 市場法怎麼估值？",
+                                answer: "<b>建議回答：</b>\n我當時 P/E 市場法的做法，是先選取與公司營業項目、產業特性、資本規模較接近的上市櫃同業，再計算這些同業最近期間的平均本益比，形成市場可參考的 P/E 區間。接著用發行公司最近四季歸屬母公司業主淨利，除以擬上市掛牌股數，計算出 EPS，再用 EPS 乘上同業本益比區間，推估合理價格區間。\n以當時評估報告來說，是選取中砂、三福化、勝一、意德士，以及上市、上櫃半導體類股作為參考，平均本益比區間約為 21.26 倍到 45.81 倍；再以公司最近四季 EPS 2.79 元作為基礎，推估合理承銷價格區間。\n面試可以補一句：P/E 法的重點不是只把同業平均乘上 EPS，而是要判斷同業選取是否合理，以及公司相對同業應該折價還是溢價。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 402,
+                                title: "同業公司怎麼選？",
+                                answer: "<b>建議回答：</b>\n同業選取我會看三個層面。第一是營業項目與產品應用是否相近，不能只因為都屬於半導體概念股就放進來。第二是產業鏈位置與商業模式，例如是材料、設備、耗材還是零組件，毛利率與成長邏輯會不一樣。第三是公司規模、獲利能力、資本結構與市場流動性是否具有可比性。\n以我當時參與的案子來說，公司主要涉及半導體 CMP 研磨墊材料與相關耗材，所以評估報告是綜合考量國內上市公司營業項目、產業特性及資本額等因素，選取中砂、三福化、勝一及意德士作為採樣同業。\n可以再補強：如果同業沒有完全一樣，我會說明選取理由，並在最終價格判斷時搭配折溢價調整，而不是機械式套用同業倍數。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 403,
+                                title: "如果同業本益比差很多，你會怎麼處理？",
+                                answer: "<b>建議回答：</b>\n如果同業本益比差很多，我不會直接用簡單平均，而會先判斷差異來源。可能原因包括成長性不同、毛利率不同、獲利穩定度不同、產品應用不同、客戶集中度不同、資本市場題材不同，或某些公司短期獲利異常導致本益比失真。\n處理方式上，我會先檢查是否有極端值或不適合作為可比公司的樣本，必要時排除離群值，或改用中位數、區間法來看。同時也會搭配產業類股平均、本淨比、DCF 或其他輔助方法交叉驗證。最後在承銷價格判斷時，會考量發行公司相對同業的規模、流動性、獲利能力、成長性與上市初期折價因素，給予合理折溢價。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 404,
+                                title: "P/E 法的優點與限制是什麼？",
+                                answer: "<b>建議回答：</b>\nP/E 法的優點是直觀、容易與市場價格連結，也比較符合投資人實際看股票的方式。尤其對已經有穩定獲利的公司，用 EPS 乘上可比同業本益比，可以快速形成市場可接受的價格區間。評估報告裡也提到，市場法較能反映市場股價、多空氣氛與投資價值認定。\n但限制是，P/E 很依賴同業選取與盈餘品質。如果同業本質差異很大，或公司短期盈餘有一次性損益，估值結果就會失真。另外，如果公司處於高速成長階段，單純用最近四季 EPS 可能低估未來成長；反過來，如果景氣高峰導致 EPS 偏高，也可能高估價值。\n所以我會把 P/E 作為 IPO 承銷定價的主要市場參考，但不會單獨依賴它，還是會搭配 DCF、同業財務比率、產業前景與投資人接受度來判斷。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 405,
+                                title: "DCF 的核心假設有哪些？",
+                                answer: "<b>建議回答：</b>\nDCF 的核心假設主要包括營收成長率、EBIT margin、稅率、折舊與攤銷、資本支出、營運資金變動，以及折現率 WACC。這些假設會影響每一期自由現金流，最後再折現回現在，推估企業價值。\n以我當時參與的評估報告來說，DCF 是用 FCFF 自由現金流量折現法，模型把期間分成三階段：第一階段 114 到 118 年、第二階段 119 到 123 年，第三階段為 124 年後的永續經營期。保守情境與樂觀情境分別設定不同的營收成長率，其他像 EBIT/Sales、折舊/Sales、資本支出/Sales、營運資金變動/Sales，則參考公司近年歷史平均比例來估計。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 406,
+                                title: "WACC 怎麼算？",
+                                answer: "<b>建議回答：</b>\nWACC 是加權平均資金成本，概念上是把公司的負債資金成本與權益資金成本，依照資本結構加權平均。\n公式可以簡單說成：\nWACC = D/A × Kd × (1 − tax rate) + E/A × Ke\n其中 Kd 是負債成本，Ke 是權益成本。權益成本通常用 CAPM 估算：\nKe = Rf + β × (Rm − Rf)\n我當時評估報告中就是用這個邏輯，先設定不同期間的負債比率與權益比率，再估算 Kd、稅率、Rf、Rm、Beta，最後得到各期間的 WACC。當時三階段 WACC 分別約為 7.9726%、9.4009%、10.5191%。\n面試時補一句會更好：WACC 對 DCF 影響很大，所以不能只機械代入數字，還要確認資本結構、Beta 與市場風險溢酬是否合理。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 407,
+                                title: "終值 Terminal Value 怎麼估？",
+                                answer: "<b>建議回答：</b>\n終值主要是估算明確預測期間之後，公司進入穩定成長階段後的價值。常見做法是永續成長模型：\nTerminal Value = FCFF 下一期 /（WACC − 永續成長率）\n我當時評估報告中是分三階段，第三階段就是永續經營期。也就是先推估前兩階段的自由現金流，再在第三階段假設公司進入較穩定的長期成長狀態，用永續成長率與折現率估算終值。\n回答時可以補充：終值通常佔 DCF 價值很大比例，所以永續成長率不能設太高，通常要低於長期名目 GDP 或符合成熟產業長期成長水準。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 408,
+                                title: "成長率假設怎麼設定才合理？",
+                                answer: "<b>建議回答：</b>\n我會分短期、中期與長期來看。短期成長率要回到公司歷史營收、在手訂單、主要客戶需求與產能情況；中期要看產業趨勢、終端市場成長與公司市占提升空間；長期則要逐步收斂到比較穩定的總體經濟或產業長期成長率，不能永遠維持高成長。\n以當時評估報告為例，保守情境下，前期採公司 113 年度營收成長率，中期取前期與長期平均，長期則採新興市場 GDP 成長率；樂觀情境下，前期則參考先進製程產能成長與相關產業 CAGR。這樣設計的邏輯是：短期反映公司現況與產業需求，長期則讓成長率逐步回歸合理水準。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 409,
+                                title: "你怎麼判斷估出來的價格區間合理？",
+                                answer: "<b>建議回答：</b>\n我會用三個角度判斷。第一是方法之間是否互相支持，例如 P/E 市場法、P/B、DCF 算出的區間是否差距過大，若差距很大，要回頭檢查假設或同業選取。第二是與同業評價比較，確認發行公司的價格相對同業有沒有合理折溢價。第三是承銷實務面，也就是市場氣氛、投資人接受度、流動性、公司規模與上市後表現風險。\n所以合理價格不是模型算出來就結束，而是要看這個價格是否能同時說服公司、主管機關與市場投資人。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 410,
+                                title: "承銷價格跟合理價一定一樣嗎？為什麼？",
+                                answer: "<b>建議回答：</b>\n不一定一樣。合理價是根據估值模型、同業比較與財務假設推估出來的價格區間，但承銷價格還要考慮市場接受度、IPO 折價、流動性、投資人需求、發行公司籌資目標，以及上市後股價表現。\n承銷價格比較像是在合理價區間內，綜合市場環境與銷售可行性後議定出的價格。尤其 IPO 是第一次進入公開市場，投資人通常會要求一定風險補償，所以承銷價格可能會低於理論合理價，以提高申購意願與上市後市場表現穩定性。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 411,
+                                title: "IPO 定價時除了估值，還要考慮哪些市場因素？",
+                                answer: "<b>建議回答：</b>\n除了估值，IPO 定價還要看市場氣氛、同業股價表現、產業題材熱度、近期 IPO 表現、投資人認購意願、流動性、公司規模、釋股比例、籌資金額，以及公司上市後股權分散與交易活絡度。\n如果市場氣氛好、同業評價高、投資人對產業題材有興趣，價格接受度通常會比較高。反過來，如果市場波動大、同業股價修正，或近期 IPO 表現不好，即使模型合理價不低，承銷價格也需要更保守。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 412,
+                                title: "如果公司認為承銷價太低，你會怎麼說服？",
+                                answer: "<b>建議回答：</b>\n我會先理解公司認為價格太低的原因，是覺得成長性沒有被反映，還是與同業比較後認為折價過多。接著我會用資料溝通，而不是直接否定公司想法。\n我會從幾個面向說明：第一，同業本益比與財務比較下的合理區間；第二，公司相對同業在規模、獲利穩定度、客戶集中度、流動性上的差異；第三，IPO 定價不只是公司價值，還要考慮投資人接受度與上市後表現。若價格訂太高，可能造成認購意願不足或上市後股價壓力，反而影響公司在資本市場的第一印象。\n所以我會跟公司強調，承銷價格不是低估公司，而是在公司籌資需求、市場接受度與上市後長期形象之間取得平衡。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 413,
+                                title: "如果市場氣氛不好，但公司堅持送件，你會怎麼看？",
+                                answer: "<b>建議回答：</b>\n我會先區分公司是否有急迫籌資需求。如果公司資金需求很急，例如擴廠、償還借款或重大投資計畫，那可能仍需要推進，但定價與銷售策略要更保守。如果公司沒有急迫需求，我會建議評估是否延後或調整時程，等市場氣氛與同業評價較穩定時再進行，可能對承銷結果更有利。\n同時我也會檢查公司本身條件是否夠強，例如獲利穩定、產業題材明確、主要客戶穩定、成長能見度高。如果公司基本面夠好，即使市場不好，也可能透過較合理的定價、清楚的投資故事與投資人溝通來降低風險。但如果公司本身條件普通、市場又弱，強行送件可能會影響認購與上市後表現。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 414,
+                                title: "你知道詢價圈購、競價拍賣、公開申購的差異嗎？",
+                                answer: "<b>建議回答：</b>\n我理解三者差異主要在價格形成與配售方式。\n詢價圈購是承銷商向機構投資人或特定投資人詢價，蒐集需求與價格區間，再與發行公司議定承銷價格，優點是可以觀察專業投資人需求，也有助於穩定配售。\n競價拍賣則是讓投資人以投標方式申購，價格比較由市場需求決定，能提高價格發現功能，但如果投標情況不佳，價格與需求可能不如預期。\n公開申購則是一般投資人用抽籤方式參與，價格通常已經議定，重點在於股權分散與讓一般投資人參與。\n如果要簡單總結：詢價圈購偏機構詢價與配售，競價拍賣偏市場價格發現，公開申購偏大眾參與與股權分散。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 415,
+                                title: "IPO 折價的原因是什麼？",
+                                answer: "<b>建議回答：</b>\nIPO 折價主要是因為 IPO 公司第一次進入公開市場，投資人面臨資訊不對稱與流動性不確定性，所以會要求一定的風險補償。承銷商也會考量認購意願與上市後股價表現，如果價格訂得太滿，可能導致申購不佳或上市後破發，影響公司形象與承銷品質。\n另外，IPO 折價也跟市場氣氛、公司規模、產業題材、獲利穩定性、同業評價與投資人需求有關。折價不一定代表公司價值不好，而是讓投資人願意承擔新上市公司的不確定性，並提高承銷成功率與上市後流動性。",
+                                status: "未開始",
+                                notes: ""
+                            }
+                        ]
+                    },
+                    {
+                        id: 5,
+                        title: "五、投資研究與財務分析題",
+                        icon: "fa-solid fa-magnifying-glass-chart",
+                        questions: [
+                            {
+                                id: 501,
+                                title: "你曾寫過 NVIDIA 研究報告，你當時的投資邏輯是什麼？",
+                                answer: "<b>建議回答：</b>\n我當時分析 NVIDIA，主要不是只看短期股價漲跌，而是從三個層面切入：第一是產業趨勢，AI、資料中心與高效能運算需求快速成長，帶動 GPU 需求上升；第二是公司競爭優勢，NVIDIA 不只是賣晶片，而是透過 GPU、CUDA 生態系、軟硬體整合與客戶黏著度建立護城河；第三是財務表現，包含營收成長、毛利率、營業利益率、自由現金流與未來成長性。\n所以我的投資邏輯是，NVIDIA 的價值不只來自單一產品銷售，而是來自 AI 基礎建設中關鍵供應商的地位。當然，我也會注意估值風險，因為高成長公司如果市場預期過高，本益比與未來成長率之間就需要更謹慎評估。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 502,
+                                title: "你怎麼分析一家公司的護城河？",
+                                answer: "<b>建議回答：</b>\n我會從幾個面向分析護城河。第一是技術門檻，例如研發能力、專利、製程 know-how 或產品認證。第二是客戶黏著度，例如是否打入大客戶供應鏈、轉換成本高不高、客戶是否需要長期驗證。第三是規模經濟與成本優勢，公司是否因產能、採購或製造效率取得優勢。第四是品牌與通路，特別是消費性產業。第五是資料、生態系或平台效應。\n以投資或承銷角度來看，我不會只聽公司說自己有競爭力，而是會從毛利率穩定度、客戶續約率、產品市占率、研發費用、主要客戶訂單變化與同業比較去驗證護城河是否真的存在。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 503,
+                                title: "你怎麼看財報？會先看哪幾個指標？",
+                                answer: "<b>建議回答：</b>\n我通常會先看三張表之間是否一致。損益表看營收成長、毛利率、營業利益率與稅後淨利；資產負債表看現金、應收帳款、存貨、負債比率與營運資金；現金流量表則看營業現金流與自由現金流。\n我會特別注意幾個問題：營收成長是否真的能轉成獲利？毛利率是否穩定？應收帳款與存貨是否成長過快？公司有沒有賺到會計盈餘但沒有現金流？負債是否過高？如果是承銷案件，我還會把財報數字跟實際營運、主要客戶、合約與訂單交叉確認，避免只看表面數字。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 504,
+                                title: "毛利率下降可能代表什麼？",
+                                answer: "<b>建議回答：</b>\n毛利率下降可能有很多原因，我會先拆成價格、成本與產品組合三個方向。價格面可能是公司降價搶單、客戶議價能力變強，或市場競爭加劇；成本面可能是原料、人力、折舊或匯率成本上升；產品組合面則可能是低毛利產品占比提高，或高毛利產品需求下滑。\n但毛利率下降不一定一定是壞事。如果是因為公司短期擴大產能、切入新客戶、低毛利產品先放量，未來有機會改善，那可能是成長過程中的短期現象。重點是要判斷毛利率下降是暫時性因素，還是公司競爭力惡化。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 505,
+                                title: "營收成長但現金流變差，可能代表什麼？",
+                                answer: "<b>建議回答：</b>\n這通常要特別注意，因為代表公司雖然帳上營收成長，但現金還沒有真正收進來。可能原因包括應收帳款增加、收款天期拉長、客戶付款條件變差、存貨增加、公司為了接單先大量備料，或收入認列和收款時點有落差。\n如果從承銷查核角度，我會進一步看應收帳款週轉率、期後收款、主要客戶信用狀況、存貨週轉率，以及營收是否集中在期末。因為營收成長如果沒有現金流支持，可能代表獲利品質不足，甚至有提前認列收入或塞貨的疑慮。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 506,
+                                title: "你怎麼判斷一家公司是成長股還是景氣循環股？",
+                                answer: "<b>建議回答：</b>\n我會看公司成長來源是來自長期結構性趨勢，還是景氣循環復甦。成長股通常有明確的長期需求，例如 AI、先進製程、雲端、電動車等，公司營收與獲利能夠隨市場滲透率提升而持續成長。景氣循環股則比較受供需循環、庫存調整、原物料價格或資本支出週期影響，獲利波動比較大。\n我會觀察幾個指標：營收成長是否穩定、毛利率是否容易波動、訂單能見度、產能利用率、產品價格變化、庫存水位，以及同業是否同步循環。如果公司成長主要來自景氣反彈，而不是市占提升或新應用擴張，我會更偏向把它視為循環股。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 507,
+                                title: "你做過庫藏股策略，為什麼庫藏股可能帶來正報酬？",
+                                answer: "<b>建議回答：</b>\n庫藏股可能帶來正報酬，主要有幾個原因。第一是訊號效果，公司願意買回股票，可能代表管理層認為股價被低估。第二是供需效果，買回會減少市場流通股數，對股價有一定支撐。第三是財務結構效果，如果公司有足夠現金且股價低估，買回可能提升 EPS 或 ROE。第四是市場反應，投資人可能把庫藏股視為公司對未來營運有信心的訊號。\n但我也會補充，庫藏股不一定都有效。如果公司基本面不好、只是為了短期護盤，或買回執行率低，股價反應可能有限。所以我當時才會搭配財務因子篩選，不是只要公司宣布庫藏股就買進。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 508,
+                                title: "你說庫藏股策略 40 天報酬率 18.3%、勝率 85%，樣本怎麼選？會不會有樣本偏誤？",
+                                answer: "<b>建議回答：</b>\n這題要保守一點，避免講得太滿。\n我會這樣回答：\n這個結果是特定期間、特定篩選條件下的回測結果，不代表未來一定可以複製。我當時是以庫藏股宣告事件為基礎，再搭配財務因子或條件篩選，希望找出市場可能低估、且公司買回訊號較有參考性的樣本。\n我也認為這類策略確實可能有樣本偏誤，例如存活者偏誤、事件期間選擇偏誤、市場多頭期間影響，或交易成本與流動性沒有完全反映。因此我會把這個研究視為事件研究與投資策略驗證，而不是保證獲利的交易策略。它對我最大的價值，是訓練我如何從財務理論提出假設，再用資料驗證市場是否存在短期價格反應。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 509,
+                                title: "你用 Python 或 R 做過什麼資料處理？",
+                                answer: "<b>建議回答：</b>\n我主要用 Python 和 R 做資料整理、事件研究與回測。像 Python 我比較常用 pandas 做資料清理、合併、篩選、計算報酬率與建立回測表格；R 則用在迴歸分析、事件研究、分組統計與視覺化。\n如果面試承銷，我會補一句：\n雖然承銷工作不一定每天都寫程式，但我覺得資料處理能力很有幫助。例如整理同業財務資料、客戶銷售變化、毛利率分析、估值比較或大量公開資訊時，如果能用程式輔助，會提高效率，也能降低人工整理錯誤。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 510,
+                                title: "如果叫你三天內做一份產業分析簡報，你會怎麼開始？",
+                                answer: "<b>建議回答：</b>\n我會先用「目的導向」確認這份簡報是要給內部主管判斷案件、給客戶提案，還是給投資人看，因為不同對象重點不同。\n接著我會用四個步驟進行。第一，先定義產業鏈，釐清上中下游、公司位置與主要產品應用。第二，找市場規模與成長動能，例如終端需求、技術趨勢、政策或資本支出循環。第三，做競爭分析，包含主要同業、市占率、毛利率、客戶結構與進入門檻。第四，回到公司本身，判斷它的營運亮點、風險與資本市場定位。\n如果只有三天，我會先抓出 3 到 5 個最重要的投資或承銷主軸，而不是把所有資料都堆進簡報。",
+                                status: "未開始",
+                                notes: ""
+                            }
+                        ]
+                    },
+                    {
+                        id: 6,
+                        title: "六、承銷專業知識題",
+                        icon: "fa-solid fa-graduation-cap",
+                        questions: [
+                            {
+                                id: 601,
+                                title: "IPO 流程有哪些階段？",
+                                answer: "<b>建議回答：</b>\n我理解 IPO 流程大致可以分成前期評估、輔導準備、申請送件、審查回覆、承銷定價與掛牌上市幾個階段。\n前期評估會看公司是否符合上市櫃條件、財務體質、產業前景、股權結構與內控狀況。輔導期間則要協助公司建立內控制度、準備公開說明書、整理財務與法律文件。送件後會進入交易所或櫃買中心審查，承銷商需要回覆問題並補充底稿。最後才是承銷定價、公開申購或競拍／詢圈，完成後掛牌上市。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 602,
+                                title: "承銷商在 IPO 中扮演什麼角色？",
+                                answer: "<b>建議回答：</b>\n承銷商扮演三個角色。第一是輔導者，協助公司整理內控、財務、法規與上市準備。第二是查核者，要確認公司資訊揭露真實、完整，並建立底稿證據。第三是資本市場橋樑，協助公司定價、與投資人溝通，讓公司順利進入資本市場。\n所以承銷商不是單純幫公司包裝，而是要在公司、主管機關與投資人之間維持專業判斷與把關責任。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 603,
+                                title: "輔導上市櫃通常要注意哪些事項？",
+                                answer: "<b>建議回答：</b>\n我會注意幾個面向：第一是公司是否符合上市櫃基本條件，例如獲利、資本額、股權分散等。第二是內控制度是否健全，包含銷售循環、採購循環、資金貸與、背書保證、關係人交易與重大合約管理。第三是財務品質，例如營收認列、應收帳款、存貨、毛利率與現金流是否合理。第四是公司治理與股權結構。第五是產業前景與公司成長故事是否能被市場接受。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 604,
+                                title: "公開說明書的主要內容有哪些？",
+                                answer: "<b>建議回答：</b>\n公開說明書主要是讓投資人了解公司與本次承銷資訊。內容通常包括公司概況、產業狀況、營運模式、主要產品、財務報表、資金用途、風險事項、董事與經營團隊、股權結構、承銷條件、承銷價格訂定依據等。\n我認為公開說明書的重點不是把公司寫得很好，而是要讓投資人能清楚理解公司的價值、風險與未來發展。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 605,
+                                title: "上市跟上櫃有什麼差異？",
+                                answer: "<b>建議回答：</b>\n可以簡單回答，不要硬背太多法條。\n上市通常對公司規模、獲利能力、市值、股權分散與公司治理要求較高，適合規模較大、營運較成熟的公司。上櫃則相對適合中小型或成長型企業，門檻通常較上市彈性一些，但仍然需要符合財務、內控、資訊揭露與公司治理要求。\n如果從承銷角度，重點不是只問公司想上市還是上櫃，而是要判斷公司目前規模、獲利、產業定位與市場形象，哪一個資本市場路徑比較適合。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 606,
+                                title: "IPO 常見風險有哪些？",
+                                answer: "<b>建議回答：</b>\n常見風險包括產業景氣變化、客戶集中、供應商集中、原物料價格波動、匯率風險、技術替代風險、關係人交易風險、內控制度缺失、營收認列疑慮、應收帳款回收風險、存貨跌價風險，以及上市後股價表現不如預期。\n承銷商要做的不是避免公司有任何風險，而是要確認風險是否被充分揭露，並判斷風險是否已經重大到影響上市可行性。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 607,
+                                title: "承銷價如何決定？",
+                                answer: "<b>建議回答：</b>\n承銷價通常會綜合估值模型、市場比較與市場接受度。估值方法可能包括 P/E、市價淨值比、DCF 或同業比較；市場面則會看同業股價表現、產業題材、近期 IPO 表現、投資人需求與市場氣氛。\n所以承銷價不等於模型算出的理論合理價，而是在合理價格區間內，兼顧公司籌資需求、投資人接受度與上市後表現所議定的價格。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 608,
+                                title: "競價拍賣制度的優缺點是什麼？",
+                                answer: "<b>建議回答：</b>\n競價拍賣的優點是價格比較由市場投標需求決定，具有價格發現功能，也能提高定價透明度。對熱門案件來說，可能有助於反映市場願意給的價格。\n缺點是投標結果受市場氣氛影響大，如果市場狀況不好或投資人理解不足，可能導致價格不如預期。另外，投標價格太高也可能讓上市後股價承壓。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 609,
+                                title: "詢價圈購制度的優缺點是什麼？",
+                                answer: "<b>建議回答：</b>\n詢價圈購的優點是可以透過機構投資人詢價，了解市場需求與價格接受度，也有助於承銷商安排較穩定的投資人結構。缺點是價格形成相對不像競拍那麼公開，市場可能會質疑配售公平性，且如果詢價對象回饋不夠充分，也可能影響定價判斷。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 610,
+                                title: "IPO 折價是否一定不好？",
+                                answer: "<b>建議回答：</b>\n不一定。IPO 折價可以理解為投資人承擔新上市公司資訊不對稱、流動性與上市後股價波動風險的補償。適度折價有助於提高申購意願、增加上市後交易活絡度，也有助於公司建立資本市場第一印象。\n但折價過大也可能代表公司沒有取得合理籌資價格，所以重點是折價是否合理，而不是折價本身好或不好。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 611,
+                                title: "什麼樣的公司適合 IPO？",
+                                answer: "<b>建議回答：</b>\n適合 IPO 的公司通常具備幾個條件：營運模式清楚、獲利或成長具可預測性、內控制度健全、財務資訊透明、公司治理完善、產業前景具吸引力，並且有明確資金用途，例如擴廠、研發、海外布局或償還借款。\n從市場角度，還要看公司故事是否能被投資人理解，以及上市後是否有足夠流動性與投資人關注度。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 612,
+                                title: "什麼樣的公司即使獲利不錯，也可能不適合上市？",
+                                answer: "<b>建議回答：</b>\n即使獲利不錯，如果公司治理不佳、內控不健全、關係人交易複雜、營收過度集中單一客戶、財報品質不穩、現金流不好，或營運模式有重大法規疑慮，都可能不適合上市。\n因為上市不是只看賺不賺錢，而是要接受公開市場監督。如果公司還沒有準備好資訊揭露、內控與公司治理，短期獲利好也不代表適合進入資本市場。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 613,
+                                title: "SPO、CB、ECB、現金增資有什麼差異？",
+                                answer: "<b>建議回答：</b>\nSPO 通常是上市櫃公司辦理現金增資或股東釋股等再次公開募集，目的可能是籌資或增加流通性。CB 是可轉換公司債，投資人一開始是債權人，但未來可依條件轉換成股票，對公司來說可以用較低票面利率籌資。ECB 是海外可轉換公司債，主要面向海外投資人，可以接觸國際資金。現金增資則是直接發行新股向股東或投資人募集資金，會稀釋股權但沒有還本付息壓力。\n簡單說，現增偏股權籌資，CB／ECB 介於債與股之間，SPO 則是上市櫃公司後續公開募集的廣義方式。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 614,
+                                title: "承銷商如何協助公司選擇籌資工具？",
+                                answer: "<b>建議回答：</b>\n我會先看公司的資金用途、財務結構、股價水準、資本市場環境與股東稀釋接受度。如果公司股價評價高、投資人需求強，現金增資可能比較適合。如果公司不希望立即稀釋股權，且能接受未來轉換，CB 可能更適合。如果公司希望接觸海外資金，且具國際投資人題材，可以考慮 ECB。\n所以承銷商不是單純推產品，而是要根據公司階段、資本結構與市場條件，設計最適合的籌資方式。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 615,
+                                title: "如果公司短期資金需求大，你會建議 IPO、現增還是發債？",
+                                answer: "<b>建議回答：</b>\n我會先看公司目前是否已上市櫃，以及資金需求的急迫性。如果公司尚未上市，IPO 時程通常較長，不一定適合解決非常短期的資金需求；如果公司已上市櫃，現金增資或發債可能較快。\n再來要看公司財務結構。如果負債比率已高、現金流壓力大，再發債可能增加償債壓力，現增會比較適合。如果公司現金流穩定、利率條件合理，發債或 CB 也可能是選項。簡單來說，我會從時程、資金用途、負債能力、股權稀釋與市場接受度綜合判斷。",
+                                status: "未開始",
+                                notes: ""
+                            }
+                        ]
+                    },
+                    {
+                        id: 7,
+                        title: "七、承銷業務端情境題",
+                        icon: "fa-solid fa-comments-dollar",
+                        questions: [
+                            {
+                                id: 701,
+                                title: "情境 1：第一次拜訪一家潛在 IPO 客戶，你會先問什麼？",
+                                answer: "<b>建議回答：</b>\n我會先從公司營運與上市動機開始，不會一開始就只問財務數字。第一，我會了解公司主要產品、客戶、供應鏈位置與營收來源。第二，了解公司為什麼想上市，是為了募資擴廠、提高知名度、吸引人才，還是股東出場。第三，初步了解財務狀況、獲利能力、內控、股權結構與關係人交易。第四，了解公司目前最大痛點，例如資金、產能、客戶集中、海外布局或法規問題。\n我認為第一次拜訪的目的，不是馬上推銷 IPO，而是先理解公司狀況，判斷它是否具備上市潛力，以及未來輔導重點會在哪裡。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 702,
+                                title: "情境 2：董事長覺得公司獲利很好，要求你保證一定能上市，你怎麼回答？",
+                                answer: "<b>建議回答：</b>\n我會先肯定公司獲利表現，但也會說明上市不是只看獲利。還要看內控制度、公司治理、股權分散、關係人交易、財務品質、法規合規、產業前景與資訊揭露能力。\n我會用比較委婉的方式說：「從獲利表現來看，公司具備很好的基礎，但上市審查還需要從內控、財務品質與合規面完整評估。我們可以先協助公司做初步診斷，確認目前優勢與需要補強的地方，再規劃合適的上市時程。」\n這樣既不會直接否定客戶，也不會做不負責任的保證。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 703,
+                                title: "情境 3：客戶一直覺得承銷價太低，怎麼溝通？",
+                                answer: "<b>建議回答：</b>\n我會先理解客戶認為價格低的原因，是覺得成長性沒被反映，還是跟同業比較後認為折價太多。接著用資料溝通，包括同業本益比、公司財務比率、產業前景、近期 IPO 表現與投資人接受度。\n我會強調承銷價格不是低估公司，而是在公司價值、投資人接受度與上市後表現之間取得平衡。如果價格訂太滿，可能造成申購意願不足或上市後股價壓力，反而影響公司資本市場第一印象。比較好的方式是以合理價格順利進入市場，後續透過營運表現讓市場重新評價公司。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 704,
+                                title: "情境 4：客戶不願意提供完整資料，覺得很麻煩，你怎麼辦？",
+                                answer: "<b>建議回答：</b>\n我會先向客戶說明資料不是為了承銷商自己方便，而是為了支撐上市審查與公開揭露。如果底稿不完整，後續交易所或主管機關追問時，反而會拉長時程，甚至影響上市進度。\n實務上，我會把資料需求拆成優先順序，先請公司提供最關鍵、最會影響審查的資料，例如財務明細、重大合約、關係人交易、主要客戶與內控文件。對於比較繁瑣的補件，我會整理清楚清單，標明用途與截止時間，降低公司準備資料的負擔。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 705,
+                                title: "情境 5：公司有關係人交易，但董事長認為這很正常，不想揭露太多，怎麼辦？",
+                                answer: "<b>建議回答：</b>\n我會先理解交易背景，因為關係人交易不一定有問題，重點是是否具商業實質、價格是否合理，以及是否完整揭露。\n我會跟公司說明，揭露關係人交易不是否定公司，而是上市公司必須讓市場理解交易是否合理。如果揭露不足，反而可能讓主管機關或投資人產生疑慮。比較好的做法是把交易目的、定價依據、付款條件與內控程序說明清楚，讓市場知道這些交易是正常營運所需，而不是利益輸送。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 706,
+                                title: "情境 6：你第一次接觸一家完全不熟的產業，客戶問你怎麼看他們公司，你怎麼準備？",
+                                answer: "<b>建議回答：</b>\n我會先用產業鏈架構快速建立理解。第一，確認公司產品在上中下游的位置。第二，找主要終端應用與需求成長動能。第三，整理主要競爭者與替代品。第四，看公司財務表現是否符合產業特性，例如毛利率、營收成長、資本支出與客戶集中度。第五，準備幾個能展現我理解公司營運的問題。\n我不會假裝自己一開始就很懂，而是會用結構化方式快速學習，並透過提問讓客戶感覺我不是只看表面資料，而是真的想理解公司。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 707,
+                                title: "情境 7：客戶同時找了其他券商，問你們中信有什麼不一樣？",
+                                answer: "<b>建議回答：</b>\n我會避免直接批評其他券商，而是強調我們能提供的價值。\n可以這樣回答：\n我相信每家券商都有自己的優勢，但我認為中信的優勢在於金控資源與完整企業服務能力。承銷不是只有送件和定價，而是要理解公司長期發展需求。中信金控本身有銀行、法金與資本市場資源，可以從企業不同階段提供服務，包含授信、籌資、上市規劃與後續資本市場操作。\n對公司來說，選擇承銷商不只是選一個送件團隊，而是選一個能長期理解公司、協助公司和資本市場溝通的夥伴。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 708,
+                                title: "情境 8：公司目前條件還不適合 IPO，但董事長很想盡快上市，怎麼辦？",
+                                answer: "<b>建議回答：</b>\n我會先肯定公司想進入資本市場的目標，但也會誠實說明目前需要補強的地方。可以用「階段性規劃」來溝通，而不是直接說不行。\n例如我會說：「公司目前的成長性不錯，但如果要提高上市成功率，可能需要先補強內控、股權結構、關係人交易或獲利穩定度。我們可以先規劃一個上市前輔導時程，設定 6 個月或 1 年內需要完成的改善項目，等條件更成熟時再送件，成功率會更高。」\n這樣能讓客戶覺得你是在幫他規劃，而不是潑冷水。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 709,
+                                title: "情境 9：客戶問「其他券商也會做這些，你們憑什麼？」怎麼回答？",
+                                answer: "<b>建議回答：</b>\n您說得對，基本的 IPO 流程、查核、評估報告與承銷作業，每家券商都會做。差別在於，誰能更深入理解公司、提前發現問題、降低送件過程中的不確定性，並且幫公司把產業定位與資本市場故事講清楚。\n承銷不只是流程執行，而是專業判斷與溝通能力。好的承銷團隊不只是把資料送出去，而是能在前期就協助公司盤點內控、法規、財務與市場定位，讓上市過程更順利，也讓公司進入市場後有更好的資本市場形象。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 710,
+                                title: "情境 10：公司很有成長性，但內控很亂，你會怎麼判斷？",
+                                answer: "<b>建議回答：</b>\n我會認爲這是一個有潛力但需要輔導的案件。成長性是 IPO 吸引市場的重要條件，但內控是能不能順利上市的基礎。如果內控問題只是流程文件不完整、制度需要補強，透過輔導有機會改善；但如果是重大交易缺乏授權、關係人交易不清楚、收入認列有疑慮，那就需要更謹慎，甚至可能影響送件時程。\n我會建議先做 IPO readiness check，盤點內控缺口，再判斷需要多久輔導改善，而不是只因為公司成長快就急著送件。",
+                                status: "未開始",
+                                notes: ""
+                            }
+                        ]
+                    },
+                    {
+                        id: 8,
+                        title: "八、行為與人格特質題",
+                        icon: "fa-solid fa-users-gear",
+                        questions: [
+                            {
+                                id: 801,
+                                title: "你最大的優點是什麼？",
+                                answer: "<b>建議回答：</b>\n我認為我最大的優點是學習速度快，而且到新環境時會保持高度好奇心，勇於提問，也能快速融入團隊並做出貢獻。\n像我在元大承銷實習時，一開始接觸的工作比較偏資料整理，例如整理底稿、合約、交易樣本與補件資料。剛開始我對 IPO 查核流程還沒有那麼熟，所以我會主動問 mentor 每個底稿的目的、交易流程中需要哪些單據、以及交易所或主管通常會看哪些重點。後來我慢慢理解承銷查核不只是把資料整理好，而是要確認交易流程、單據與財報數字能不能互相勾稽。\n因為我在過程中學得比較快，也能把交辦事項整理得有邏輯，mentor 後來陸續交給我更重要的工作，例如協助 IPO 承銷定價底稿、評估報告撰寫、技術能力與研發風險章節、匯率變動分析，以及主要客戶銷量、金額與毛利分析。這讓我體會到，只要在新環境中保持主動學習、勇於提問，並且把每一次任務做到讓團隊放心，就有機會從基礎工作慢慢承接更核心的任務。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 802,
+                                title: "你最大的缺點是什麼？",
+                                answer: "<b>建議回答：</b>\n我覺得自己比較需要持續調整的地方，是有時候會比較有主見。當我在整理資料或分析事情時，如果已經形成自己的判斷，會比較想把自己的想法講清楚、提出來討論。這個特質在做研究或分析時有好處，因為可以讓我主動思考，不會只是被動執行；但我也知道，在職場尤其是承銷業務這種需要團隊合作、主管判斷與客戶溝通的環境中，不能只站在自己的角度看事情。\n所以我現在會提醒自己，到一個新的工作環境時，要先多聽、多觀察、多學習，理解主管和團隊判斷事情的邏輯，再提出自己的看法。即使我有不同意見，也會先確認自己的資料依據是否足夠，再用討論的方式表達，而不是急著下結論。\n我認為有主見本身不一定是缺點，重點是要把它轉化成有建設性的提問與分析能力，而不是變成固執。未來在工作上，我會持續保持主動思考，但也會更重視團隊經驗與主管意見。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 803,
+                                title: "你遇過最大的壓力是什麼？（或實習中最大的挫折）",
+                                answer: "<b>建議回答：</b>\n我遇過比較印象深刻的挫折，是在家族食品批發企業實習期間，父親指派我獨立負責新客戶溝通。那時候我一開始以為只要把產品、價格和供貨方式講清楚，客戶就會願意合作，但實際接觸後發現，因為我年紀比較輕，加上對產品細節還沒有非常熟，客戶一開始其實不太信任我。\n後來我意識到，問題不是我能力完全不夠，而是我還沒有給對方足夠的理由信任我。如果只是不斷說服客戶，效果有限，所以我改變方式，先主動提出小量試單和樣品測試，降低客戶第一次合作的風險。同時，我也用服務去補強信任，例如急單優先配送、假日親自送貨，讓客戶感受到我們不是只想成交，而是真的願意配合他們的營運需求。\n最後，這幾家客戶都逐漸轉為長期合作夥伴。這次經驗讓我學到，面對挫折時不能只停留在被拒絕的情緒，而是要回頭思考對方真正的疑慮是什麼，再用具體行動去打破僵局。這也影響我後來對業務工作的看法：業務不是單純推銷，而是要建立信任、理解需求，並提出對方願意接受的解決方式。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 804,
+                                title: "如果主管臨時交辦資料，時間很趕，你會怎麼處理？",
+                                answer: "<b>建議回答：</b>\n我會先確認三件事：第一，這份資料的用途是什麼；第二，主管最需要的是完整資料、初步方向，還是可直接使用的結論；第三，截止時間與格式要求。\n確認後，我會先做出可用版本，優先完成核心資訊與結論，再補細節。如果過程中發現資料不足或有不確定的地方，我會主動標註假設與限制，而不是拖到最後才回報。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 805,
+                                title: "如果你做的報告被主管大幅修改，你會怎麼看？",
+                                answer: "<b>建議回答：</b>\n我會把它當成學習機會。因為承銷報告不只是文字表達，還涉及主管對法規、揭露風險、客戶溝通與審查重點的判斷。被修改代表我原本的寫法可能還不夠精準，或沒有抓到主管想呈現的重點。\n我會特別去看主管修改了哪些地方，是語氣變得更保守、邏輯更清楚，還是補強了風險揭露。下次寫類似內容時，就會把這些標準提前放進去。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 806,
+                                title: "如果客戶一直改資料或不提供資料，你會怎麼辦？",
+                                answer: "<b>建議回答：</b>\n我會先理解客戶不提供資料的原因，是資料真的還沒整理好、內部窗口不清楚，還是擔心揭露太多。接著我會把資料需求整理成清楚的補件清單，標明每份資料的用途、重要性與期限。\n如果客戶一直修改資料，我會保留版本紀錄，確認每次修改原因，並提醒哪些資料會影響評估報告、公開說明書或交易所回覆。我的原則是保持溝通彈性，但對於會影響查核結論的資料，還是要堅持完整性。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 807,
+                                title: "你如何確認自己交出去的資料沒有錯？",
+                                answer: "<b>建議回答：</b>\n我通常會用三層檢查。第一層是格式與數字，例如金額、日期、單位、加總是否正確。第二層是來源交叉確認，例如財報、底稿、明細表與公開資訊是否一致。第三層是邏輯檢查，例如數字變動原因是否合理、前後敘述是否矛盾。\n如果是重要資料，我也會把資料來源和假設註明清楚，方便主管快速檢查。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 808,
+                                title: "你能接受長工時嗎？",
+                                answer: "<b>建議回答：</b>\n我能接受。我知道承銷工作有明確案件時程，尤其送件、交易所查核、公開說明書修訂與定價前，工作強度會比較高。對我來說，重點不是單純能不能加班，而是能不能在高壓下維持品質與效率。\n我過去在承銷實習中也經歷過查核前大量整理底稿與補件的情況，所以我理解這份工作的節奏。我願意投入，也會努力讓自己在時間管理與工作品質上符合團隊要求。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 809,
+                                title: "你比較喜歡獨立作業還是團隊合作？",
+                                answer: "<b>建議回答：</b>\n我覺得承銷工作兩者都需要。底稿整理、財務分析、產業研究這些工作需要獨立完成，因為每個人都要對自己負責的資料品質負責。但 IPO 案件本身一定是團隊合作，因為會牽涉承銷、會計師、律師、公司窗口與主管之間的協調。\n我自己的工作方式是，先把自己負責的部分獨立整理到位，再跟團隊同步問題與進度，避免影響整體案件時程。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 810,
+                                title: "過去有沒有跟同事或組員意見不同的經驗？",
+                                answer: "<b>建議回答：</b>\n我過去在做專題或報告時，曾遇過大家對分析方向不同的情況。我的處理方式不是直接爭論誰對，而是先把不同方案的優缺點列出來，再回到目標本身，判斷哪一個方案最能回答問題。\n如果放到承銷工作，我也會用類似方式處理。例如如果對揭露文字或分析方向有不同看法，我會回到底稿證據、法規要求與主管機關可能關注的重點，而不是只用個人主觀判斷。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 811,
+                                title: "你如何學習一個不熟悉的產業？",
+                                answer: "<b>建議回答：</b>\n我會先建立產業地圖。第一步是畫出上中下游，了解公司產品在產業鏈的位置。第二步是看終端需求，例如這個產業是受 AI、消費電子、汽車、半導體資本支出，還是政策推動。第三步是找主要競爭者與替代品。第四步是回到財務數字，看毛利率、營收成長、資本支出、客戶集中度是否符合產業特性。第五步是整理出這個產業最重要的 3 個成長動能與 3 個風險。\n這樣即使一開始不熟，也能快速形成可以跟主管或客戶討論的架構。",
+                                status: "未開始",
+                                notes: ""
+                            },
+                            {
+                                id: 812,
+                                title: "你覺得自己適合承銷嗎？",
+                                answer: "<b>建議回答：</b>\n我認為自己適合承銷，是因為我的經驗同時包含承銷實習、法金企業訪談與投資研究。承銷實習讓我理解 IPO 查核、評估報告與定價流程；法金實習讓我學會透過企業訪談理解公司的營運模式與資金需求；投資研究則培養我對產業趨勢、財報與估值的敏感度。\n承銷業務需要的不只是會做文件，而是要能理解企業、判斷產業、掌握合規風險，並把公司價值與資本市場連結起來。我覺得這些剛好和我的經驗與興趣很一致，所以我希望能長期投入這個領域。",
+                                status: "未開始",
+                                notes: ""
+                            }
+                        ]
+                    }
+                ];
+
+                // Load data from LocalStorage or initialize with defaults
+                const loadInitialData = () => {
+                    const localData = localStorage.getItem('ipo_ma_interview_prep');
+                    if (localData) {
+                        try {
+                            categories.value = JSON.parse(localData);
+                            triggerToast("本機存檔讀取成功！進度已同步。");
+                        } catch (e) {
+                            console.error("Localstorage parse error, loading defaults", e);
+                            categories.value = getDefaults();
+                        }
+                    } else {
+                        categories.value = getDefaults();
+                    }
+                };
+
+                const saveToLocalStorage = () => {
+                    localStorage.setItem('ipo_ma_interview_prep', JSON.stringify(categories.value));
+                };
+
+                // Lifecycle Hook
+                onMounted(() => {
+                    loadInitialData();
+                });
+
+                // Computed stats
+                const allQuestions = computed(() => {
+                    const list = [];
+                    categories.value.forEach(cat => {
+                        cat.questions.forEach(q => {
+                            list.push({
+                                ...q,
+                                categoryId: cat.id,
+                                categoryTitle: cat.title
+                            });
+                        });
+                    });
+                    return list;
+                });
+
+                const totalCount = computed(() => allQuestions.value.length);
+                const masteredCount = computed(() => allQuestions.value.filter(q => q.status === '已熟練').length);
+                const reviewingCount = computed(() => allQuestions.value.filter(q => q.status === '複習中').length);
+                const unstartedCount = computed(() => allQuestions.value.filter(q => q.status === '未開始').length);
+                const progressPercentage = computed(() => {
+                    if (totalCount.value === 0) return 0;
+                    return Math.round((masteredCount.value / totalCount.value) * 100);
+                });
+
+                const currentCategoryTitle = computed(() => {
+                    if (selectedCategoryId.value === null) return '所有面試問題';
+                    const cat = categories.value.find(c => c.id === selectedCategoryId.value);
+                    return cat ? cat.title : '未命名分類';
+                });
+
+                // Filtered questions based on Search & Category & Status Filter
+                const filteredQuestions = computed(() => {
+                    let list = allQuestions.value;
+                    
+                    // Filter by category
+                    if (selectedCategoryId.value !== null) {
+                        list = list.filter(q => q.categoryId === selectedCategoryId.value);
+                    }
+
+                    // Filter by status pill
+                    if (filterStatus.value !== '全部') {
+                        list = list.filter(q => q.status === filterStatus.value);
+                    }
+
+                    // Filter by search query
+                    if (searchQuery.value.trim() !== '') {
+                        const qLower = searchQuery.value.toLowerCase();
+                        list = list.filter(q => 
+                            q.title.toLowerCase().includes(qLower) || 
+                            q.answer.toLowerCase().includes(qLower) || 
+                            q.notes.toLowerCase().includes(qLower)
+                        );
+                    }
+
+                    return list;
+                });
+
+                // Navigation actions
+                const selectCategory = (id) => {
+                    selectedCategoryId.value = id;
+                    activeQuestionId.value = null; // collapse open items when switching categories
+                };
+
+                const toggleQuestion = (id) => {
+                    if (activeQuestionId.value === id) {
+                        activeQuestionId.value = null;
+                    } else {
+                        activeQuestionId.value = id;
+                    }
+                };
+
+                // Cycle Mastery Status (未開始 -> 複習中 -> 已熟練)
+                const cycleStatus = (question) => {
+                    const statusSequence = ['未開始', '複習中', '已熟練'];
+                    const currentIndex = statusSequence.indexOf(question.status);
+                    const nextIndex = (currentIndex + 1) % statusSequence.length;
+                    
+                    // Find reference in main reactive state and update
+                    categories.value.forEach(cat => {
+                        const q = cat.questions.find(item => item.id === question.id);
+                        if (q) {
+                            q.status = statusSequence[nextIndex];
+                        }
+                    });
+                    saveToLocalStorage();
+                };
+
+                // In-place edit trigger
+                const startEdit = (question) => {
+                    editingQuestionId.value = question.id;
+                    editTitleBuffer.value = question.title;
+                    editAnswerBuffer.value = question.answer;
+                    activeQuestionId.value = question.id; // ensure accordion is open during edit
+                };
+
+                const saveEdit = (question) => {
+                    if (!editTitleBuffer.value.trim()) {
+                        triggerToast("問題標題不可為空！");
+                        return;
+                    }
+                    categories.value.forEach(cat => {
+                        const q = cat.questions.find(item => item.id === question.id);
+                        if (q) {
+                            q.title = editTitleBuffer.value;
+                            q.answer = editAnswerBuffer.value;
+                        }
+                    });
+                    editingQuestionId.value = null;
+                    saveToLocalStorage();
+                    triggerToast("編輯修改已儲存！");
+                };
+
+                const cancelEdit = () => {
+                    editingQuestionId.value = null;
+                };
+
+                // Add Custom Question Modal
+                const openAddModal = () => {
+                    newQuestionTitle.value = '';
+                    newQuestionAnswer.value = '';
+                    showAddModal.value = true;
+                };
+
+                const closeAddModal = () => {
+                    showAddModal.value = false;
+                };
+
+                const addQuestion = () => {
+                    if (!newQuestionTitle.value.trim()) {
+                        triggerToast("請輸入問題標題！");
+                        return;
+                    }
+                    const targetCat = categories.value.find(c => c.id === selectedCategoryId.value);
+                    if (!targetCat) {
+                        triggerToast("無法辨識目前分類，請重試！");
+                        return;
+                    }
+
+                    const newId = Date.now(); // Simple unique ID
+                    targetCat.questions.push({
+                        id: newId,
+                        title: newQuestionTitle.value,
+                        answer: newQuestionAnswer.value || "尚無面試官期望回答建議。點擊右上角編輯可進行撰寫。",
+                        status: "未開始",
+                        notes: ""
+                    });
+
+                    saveToLocalStorage();
+                    closeAddModal();
+                    triggerToast("成功新增自訂問題！");
+                    activeQuestionId.value = newId; // Open the newly added question
+                };
+
+                // Delete custom/default question with modal
+                const confirmDeleteQuestion = (question) => {
+                    deleteConfirmTarget.value = question;
+                };
+
+                const deleteQuestion = () => {
+                    if (!deleteConfirmTarget.value) return;
+                    const targetId = deleteConfirmTarget.value.id;
+                    
+                    categories.value.forEach(cat => {
+                        const idx = cat.questions.findIndex(q => q.id === targetId);
+                        if (idx !== -1) {
+                            cat.questions.splice(idx, 1);
+                        }
+                    });
+
+                    saveToLocalStorage();
+                    deleteConfirmTarget.value = null;
+                    triggerToast("問題項目已刪除！");
+                };
+
+                // Backup Functions (JSON export and import)
+                const exportData = () => {
+                    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(categories.value, null, 2));
+                    const downloadAnchor = document.createElement('a');
+                    downloadAnchor.setAttribute("href", dataStr);
+                    downloadAnchor.setAttribute("download", "IPO_Underwriting_MA_Prep_Data.json");
+                    document.body.appendChild(downloadAnchor);
+                    downloadAnchor.click();
+                    downloadAnchor.remove();
+                    triggerToast("導出 JSON 備份檔成功！");
+                };
+
+                const triggerFileInput = () => {
+                    fileInput.value.click();
+                };
+
+                const importData = (event) => {
+                    const file = event.target.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const importedJson = JSON.parse(e.target.result);
+                            // Simple structure validation
+                            if (Array.isArray(importedJson) && importedJson.length > 0 && importedJson[0].questions) {
+                                categories.value = importedJson;
+                                saveToLocalStorage();
+                                triggerToast("備份檔導入完成！進度與擬答已更新！");
+                            } else {
+                                triggerToast("錯誤：JSON 檔案格式不符合此工具規範！");
+                            }
+                        } catch (error) {
+                            triggerToast("讀取失敗：解析 JSON 發生錯誤！");
+                        }
+                    };
+                    reader.readAsText(file);
+                };
+
+                const resetToDefault = () => {
+                    categories.value = getDefaults();
+                    saveToLocalStorage();
+                    showResetConfirm.value = false;
+                    selectedCategoryId.value = null;
+                    activeQuestionId.value = null;
+                    triggerToast("資料已完全清空重設。");
+                };
+
+                return {
+                    categories,
+                    selectedCategoryId,
+                    searchQuery,
+                    filterStatus,
+                    activeQuestionId,
+                    editingQuestionId,
+                    editTitleBuffer,
+                    editAnswerBuffer,
+                    showAddModal,
+                    newQuestionTitle,
+                    newQuestionAnswer,
+                    deleteConfirmTarget,
+                    showResetConfirm,
+                    toastMessage,
+                    fileInput,
+                    totalCount,
+                    masteredCount,
+                    reviewingCount,
+                    unstartedCount,
+                    progressPercentage,
+                    currentCategoryTitle,
+                    filteredQuestions,
+                    selectCategory,
+                    toggleQuestion,
+                    cycleStatus,
+                    startEdit,
+                    saveEdit,
+                    cancelEdit,
+                    openAddModal,
+                    closeAddModal,
+                    addQuestion,
+                    confirmDeleteQuestion,
+                    deleteQuestion,
+                    exportData,
+                    triggerFileInput,
+                    importData,
+                    resetToDefault,
+                    saveToLocalStorage
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
